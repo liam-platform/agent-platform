@@ -1,0 +1,24 @@
+services:
+  agent:
+    build: .
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY}
+      OPENAI_MODEL: ${OPENAI_MODEL:?Set OPENAI_MODEL}
+      AGENT_API_TOKEN: ${AGENT_API_TOKEN:?Set AGENT_API_TOKEN}
+      AGENT_NOTES_DIR: /notes
+      AGENT_DB_PATH: /data/runs.sqlite3
+    ports:
+      - "127.0.0.1:${AGENT_PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ${AGENT_HOST_NOTES_DIR:-./example-notes}
+        target: /notes
+        read_only: true
+        bind:
+          create_host_path: false
+      - runs:/data
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+volumes:
+  runs:
